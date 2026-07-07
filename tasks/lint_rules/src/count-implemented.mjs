@@ -1,6 +1,6 @@
 // oxlint-disable no-console
 
-import { ALL_TARGET_PLUGINS, createESLintLinter, loadTargetPluginRules } from "./eslint-rules.mjs";
+import { ALL_TARGET_PLUGINS, createRuleRegistry, loadTargetPluginRules } from "./eslint-rules.mjs";
 import {
   createRuleEntries,
   overrideTypeScriptPluginStatusWithEslintPluginStatus as syncTypeScriptPluginStatusWithEslintPluginStatus,
@@ -9,12 +9,12 @@ import {
   updatePendingFixStatus,
 } from "./oxlint-rules.mjs";
 
-// Initialize linter and load plugin rules
-const linter = createESLintLinter();
-loadTargetPluginRules(linter);
+// Initialize rule registry and load plugin rules
+const rules = createRuleRegistry();
+loadTargetPluginRules(rules);
 
 // Build rule entries and update statuses
-const ruleEntries = createRuleEntries(linter.getRules());
+const ruleEntries = createRuleEntries(rules);
 await updateImplementedStatus(ruleEntries);
 updateNotSupportedStatus(ruleEntries);
 await updatePendingFixStatus(ruleEntries);

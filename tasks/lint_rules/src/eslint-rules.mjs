@@ -1,4 +1,10 @@
-import { Linter } from "eslint";
+// ESLint 10 removed `configType: "eslintrc"` support (and along with it,
+// `Linter#defineRule`/`Linter#getRules`) from the `Linter` class, which this
+// file used purely as a rule registry (never actually linting anything).
+// `builtinRules` from the "use-at-your-own-risk" entrypoint gives us the same
+// core rules `Linter#getRules()` used to include, so we build our own
+// `Map<ruleName, rule>` registry instead of relying on `Linter`.
+import { builtinRules } from "eslint/use-at-your-own-risk";
 
 // NOTICE!
 // Plugins do not provide their type definitions, and also `@types/*` do not exist!
@@ -68,10 +74,10 @@ export const typescriptTypeCheckRules = new Map(
 );
 
 /**
- * @param {import("eslint").Linter} linter
+ * @param {Map<string, import("eslint").Rule.RuleModule>} rules
  * @returns {void}
  */
-const loadPluginTypeScriptRules = (linter) => {
+const loadPluginTypeScriptRules = (rules) => {
   for (const [name, rule] of Object.entries(pluginTypeScriptAllRules)) {
     const prefixedName = `typescript/${name}`;
 
@@ -89,22 +95,22 @@ const loadPluginTypeScriptRules = (linter) => {
     }
     rule.meta.docs.recommended = isRecommended;
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginNRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginNRules = (rules) => {
   for (const [name, rule] of Object.entries(pluginNAllRules)) {
     const prefixedName = `n/${name}`;
 
     // @ts-expect-error: The types of 'meta.fixable', 'null' is not assignable to type '"code" | "whitespace" | undefined'.
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginUnicornRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginUnicornRules = (rules) => {
   const pluginUnicornRecommendedRules = new Map(
     Object.entries(pluginUnicornConfigs.recommended.rules),
   );
@@ -116,12 +122,12 @@ const loadPluginUnicornRules = (linter) => {
     // @ts-expect-error: `rule.meta.docs` is possibly `undefined`
     rule.meta.docs.recommended = recommendedValue && recommendedValue !== "off";
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginJSDocRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginJSDocRules = (rules) => {
   const pluginJSDocRecommendedRules = new Map(Object.entries(pluginJSDocConfigs.recommended.rules));
   for (const [name, rule] of Object.entries(pluginJSDocAllRules)) {
     const prefixedName = `jsdoc/${name}`;
@@ -131,12 +137,12 @@ const loadPluginJSDocRules = (linter) => {
     // @ts-expect-error: `rule.meta.docs` is possibly `undefined`
     rule.meta.docs.recommended = recommendedValue && recommendedValue !== "off";
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginImportRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginImportRules = (rules) => {
   const pluginImportRecommendedRules = new Map(
     // @ts-expect-error: Property 'rules' does not exist on type 'Object'.
     Object.entries(pluginImportConfigs.recommended.rules),
@@ -148,12 +154,12 @@ const loadPluginImportRules = (linter) => {
     rule.meta.docs.recommended = pluginImportRecommendedRules.has(prefixedName);
 
     // @ts-expect-error: The types of 'meta.type', 'string' is not assignable to type '"problem" | "suggestion" | "layout" | undefined'.
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginJSXA11yRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginJSXA11yRules = (rules) => {
   const pluginJSXA11yRecommendedRules = new Map(
     Object.entries(pluginJSXA11yConfigs.recommended.rules),
   );
@@ -167,12 +173,12 @@ const loadPluginJSXA11yRules = (linter) => {
       recommendedValue !== "off" &&
       recommendedValue[0] !== "off";
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginJestRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginJestRules = (rules) => {
   const pluginJestRecommendedRules = new Map(
     // @ts-expect-error: Property 'recommended' does not exist on type '{}'.
     Object.entries(pluginJestConfigs.recommended.rules),
@@ -184,16 +190,16 @@ const loadPluginJestRules = (linter) => {
     // Presented but type is `string | undefined`
     rule.meta.docs.recommended = typeof recommendedValue === "string";
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginReactRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginReactRules = (rules) => {
   for (const [name, rule] of Object.entries(pluginReactAllRules)) {
     const prefixedName = `react/${name}`;
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 
   // `react-hooks` plugin is available along with `react` plugin
@@ -203,12 +209,12 @@ const loadPluginReactRules = (linter) => {
     const prefixedName = `react/${name}`;
 
     // @ts-expect-error: The types of 'meta.type', 'string' is not assignable to type '"problem" | "suggestion" | "layout" | undefined'.
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginReactPerfRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginReactPerfRules = (rules) => {
   const pluginReactPerfRecommendedRules = new Map(
     Object.entries(pluginReactPerfConfigs.recommended.rules),
   );
@@ -217,21 +223,21 @@ const loadPluginReactPerfRules = (linter) => {
 
     rule.meta.docs.recommended = pluginReactPerfRecommendedRules.has(prefixedName);
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginNextRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginNextRules = (rules) => {
   for (const [name, rule] of Object.entries(pluginNextAllRules)) {
     const prefixedName = `nextjs/${name}`;
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginPromiseRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginPromiseRules = (rules) => {
   const pluginPromiseRecommendedRules = new Map(
     Object.entries(pluginPromiseConfigs.recommended.rules),
   );
@@ -240,12 +246,12 @@ const loadPluginPromiseRules = (linter) => {
 
     rule.meta.docs.recommended = pluginPromiseRecommendedRules.has(prefixedName);
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginVitestRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginVitestRules = (rules) => {
   const pluginVitestRecommendedRules = new Map(
     Object.entries(pluginVitestConfigs.recommended.rules),
   );
@@ -254,12 +260,12 @@ const loadPluginVitestRules = (linter) => {
 
     rule.meta.docs.recommended = pluginVitestRecommendedRules.has(prefixedName);
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
-/** @param {import("eslint").Linter} linter */
-const loadPluginVueRules = (linter) => {
+/** @param {Map<string, import("eslint").Rule.RuleModule>} rules */
+const loadPluginVueRules = (rules) => {
   // config extends chain: recommended -> strongly-recommended -> essential -> base
   const pluginVueRecommendedRules = new Set([
     ...Object.keys(pluginVueConfigs.base.rules || {}),
@@ -272,7 +278,7 @@ const loadPluginVueRules = (linter) => {
 
     rule.meta.docs.recommended = pluginVueRecommendedRules.has(prefixedName);
 
-    linter.defineRule(prefixedName, rule);
+    rules.set(prefixedName, rule);
   }
 };
 
@@ -307,27 +313,25 @@ export const ALL_TARGET_PLUGINS = new Map([
 ]);
 
 // All rules(including deprecated, recommended) are loaded initially.
-export const createESLintLinter = () =>
-  new Linter({
-    configType: "eslintrc",
-  });
+/** @returns {Map<string, import("eslint").Rule.RuleModule>} */
+export const createRuleRegistry = () => new Map(builtinRules);
 
 /**
- * @param {import("eslint").Linter} linter
+ * @param {Map<string, import("eslint").Rule.RuleModule>} rules
  * @returns {void}
  */
-export const loadTargetPluginRules = (linter) => {
-  loadPluginTypeScriptRules(linter);
-  loadPluginNRules(linter);
-  loadPluginUnicornRules(linter);
-  loadPluginJSDocRules(linter);
-  loadPluginImportRules(linter);
-  loadPluginJSXA11yRules(linter);
-  loadPluginJestRules(linter);
-  loadPluginReactRules(linter);
-  loadPluginReactPerfRules(linter);
-  loadPluginNextRules(linter);
-  loadPluginPromiseRules(linter);
-  loadPluginVitestRules(linter);
-  loadPluginVueRules(linter);
+export const loadTargetPluginRules = (rules) => {
+  loadPluginTypeScriptRules(rules);
+  loadPluginNRules(rules);
+  loadPluginUnicornRules(rules);
+  loadPluginJSDocRules(rules);
+  loadPluginImportRules(rules);
+  loadPluginJSXA11yRules(rules);
+  loadPluginJestRules(rules);
+  loadPluginReactRules(rules);
+  loadPluginReactPerfRules(rules);
+  loadPluginNextRules(rules);
+  loadPluginPromiseRules(rules);
+  loadPluginVitestRules(rules);
+  loadPluginVueRules(rules);
 };

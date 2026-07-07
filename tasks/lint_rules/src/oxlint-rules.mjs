@@ -140,7 +140,7 @@ const NOT_SUPPORTED_RULE_NAMES = new Set(Object.keys(unsupportedRules.unsupporte
  * @typedef {Map<string, RuleEntry>} RuleEntries
  */
 
-/** @param {ReturnType<import("eslint").Linter["getRules"]>} loadedAllRules */
+/** @param {Map<string, import("eslint").Rule.RuleModule>} loadedAllRules */
 export const createRuleEntries = (loadedAllRules) => {
   /** @type {RuleEntries} */
   const rulesEntry = new Map();

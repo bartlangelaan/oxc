@@ -1,7 +1,7 @@
 // oxlint-disable no-console
 
 import { parseArgs } from "node:util";
-import { ALL_TARGET_PLUGINS, createESLintLinter, loadTargetPluginRules } from "./eslint-rules.mjs";
+import { ALL_TARGET_PLUGINS, createRuleRegistry, loadTargetPluginRules } from "./eslint-rules.mjs";
 import { renderMarkdown } from "./markdown-renderer.mjs";
 import {
   createRuleEntries,
@@ -48,15 +48,15 @@ void (async () => {
   }
 
   //
-  // Load linter and all plugins
+  // Load rule registry and all plugins
   //
-  const linter = createESLintLinter();
-  loadTargetPluginRules(linter);
+  const rules = createRuleRegistry();
+  loadTargetPluginRules(rules);
 
   //
   // Generate entry and update status
   //
-  const ruleEntries = createRuleEntries(linter.getRules());
+  const ruleEntries = createRuleEntries(rules);
   await updateImplementedStatus(ruleEntries);
   updateNotSupportedStatus(ruleEntries);
   await updatePendingFixStatus(ruleEntries);
